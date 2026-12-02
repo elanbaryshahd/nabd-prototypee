@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>نبض — المساعد الذكي لمتابعة الصحة</title>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#EEF4F5;--card:#fff;--ink:#12303A;--mute:#587079;--line:#D5E2E5;--pri:#0E5566;--priT:#fff;--soft:#DCEEF1;--glu:#C77A00;--bp:#2F5FD0;--pulse:#E5484D;--ok:#1C7C54;--box:#fff;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0C1A1F;--card:#14272E;--ink:#E6F0F2;--mute:#97B0B7;--line:#25404A;--pri:#5CC3D6;--priT:#07252C;--soft:#1B3841;--glu:#F0AD3A;--bp:#7FA2FF;--ok:#4CC38A;--box:#14272E}}
+html{height:100%;scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;min-height:100%;background:var(--bg);color:var(--ink);font:400 16px/1.7 "IBM Plex Sans Arabic",Tahoma,sans-serif}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--pulse);outline-offset:2px}
+.shell{display:flex;min-height:100vh;max-width:1080px;margin:auto}
+nav{width:220px;padding:24px 16px;position:sticky;top:0;height:100vh;display:flex;flex-direction:column;gap:6px}
+.brand{display:flex;align-items:center;gap:10px;font-weight:700;font-size:26px;color:var(--pri);margin-bottom:18px}
+.brand svg{width:34px;height:34px}
+nav button{display:flex;gap:10px;align-items:center;background:none;border:0;padding:12px 14px;border-radius:12px;font-weight:500;color:var(--mute);text-align:start;min-height:48px}
+nav button.on{background:var(--soft);color:var(--pri);font-weight:700}
+main{flex:1;padding:24px;min-width:0;max-width:760px}
+h1{font-size:26px;margin:0 0 4px}
+h2{font-size:18px;margin:0 0 10px}
+.sub{color:var(--mute);margin:0 0 18px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px;margin-bottom:16px}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.stat b{display:block;font-size:30px;line-height:1.2}
+.stat span{color:var(--mute);font-size:14px}
+.btn{background:var(--pri);color:var(--priT);border:0;border-radius:14px;padding:12px 20px;font-weight:700;min-height:48px}
+.btn.alt{background:var(--soft);color:var(--pri)}
+.btn.full{width:100%}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.sp{justify-content:space-between}
+label{display:block;font-weight:500;margin:12px 0 4px}
+input[type=text],input[type=number],input[type=time],select,textarea{width:100%;padding:12px;border:1.5px solid var(--line);border-radius:12px;background:var(--box);min-height:48px}
+.tabs{display:flex;gap:6px;background:var(--soft);padding:4px;border-radius:14px;margin-bottom:12px}
+.tabs button{flex:1;border:0;background:none;padding:10px;border-radius:11px;font-weight:500;color:var(--mute);min-height:44px}
+.tabs button.on{background:var(--card);color:var(--ink);font-weight:700}
+.chip{display:inline-block;padding:2px 10px;border-radius:99px;font-size:13px;background:var(--soft);color:var(--pri)}
+.li{display:flex;justify-content:space-between;align-items:center;padding:12px 0;border-bottom:1px solid var(--line);gap:10px}
+.li:last-child{border:0}
+.dot{width:10px;height:10px;border-radius:50%;display:inline-block;margin-inline-end:8px}
+.err{color:var(--pulse);font-weight:500;margin:8px 0 0}
+.note{background:var(--soft);border-radius:12px;padding:12px 14px;font-size:14px;color:var(--mute);margin-top:14px}
+.sw{position:relative;width:52px;height:30px;flex:none}
+.sw input{opacity:0;position:absolute;inset:0;width:100%;height:100%;margin:0;cursor:pointer;z-index:2}
+.sw i{position:absolute;inset:0;background:var(--line);border-radius:99px;transition:.2s}
+.sw i::after{content:"";position:absolute;top:3px;inset-inline-start:3px;width:24px;height:24px;border-radius:50%;background:#fff;transition:.2s}
+.sw input:checked+i{background:var(--pri)}
+.sw input:checked+i::after{inset-inline-start:25px}
+.sw input:focus-visible+i{outline:3px solid var(--pulse)}
+.toast{position:fixed;inset-inline:16px;top:calc(16px + env(safe-area-inset-top,0px));max-width:420px;margin:auto;background:var(--ink);color:var(--bg);padding:14px 18px;border-radius:14px;z-index:30;display:flex;gap:10px;align-items:center}
+.chartw{overflow-x:auto}
+svg text{font-family:inherit}
+.hero{background:var(--pri);color:var(--priT);border-radius:22px;padding:28px 22px;margin-bottom:16px}
+.hero h1{font-size:30px}
+.hero svg{width:64px;height:64px;margin-bottom:8px}
+.pulseline{animation:dash 2.4s ease-out 1 both;stroke-dasharray:200;stroke-dashoffset:200}
+@keyframes dash{to{stroke-dashoffset:0}}
+@media (prefers-reduced-motion:reduce){.pulseline{animation:none;stroke-dashoffset:0}}
+pre{white-space:pre-wrap;font:inherit;font-size:14px;background:var(--soft);padding:14px;border-radius:12px;margin:0 0 12px}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{padding:8px 6px;text-align:start;border-bottom:1px solid var(--line)}
+@media (max-width:760px){
+.shell{display:block}
+nav{position:fixed;bottom:0;inset-inline:0;top:auto;width:auto;height:auto;flex-direction:row;background:var(--card);border-top:1px solid var(--line);padding:6px 6px calc(6px + env(safe-area-inset-bottom,0px));z-index:20;gap:2px}
+nav .brand{display:none}
+nav button{flex:1;flex-direction:column;gap:0;padding:6px 2px;font-size:12px;text-align:center;min-height:54px;justify-content:center}
+main{padding:16px 16px 100px}
+}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script>
+const $=s=>document.querySelector(s);
+const heart='<svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 34h14l6-18 10 32 8-22 4 8h14" class="pulseline"/></svg>';
+const ic={home:'M3 11l9-8 9 8v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z',log:'M12 5v14M5 12h14',bell:'M6 9a6 6 0 0 1 12 0c0 6 2 7 2 7H4s2-1 2-7M10 20h4',list:'M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01',share:'M4 12v7h16v-7M12 3v12M8 7l4-4 4 4'};
+const I=k=>`<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${ic[k]}"/></svg>`;
+const fmtD=t=>new Date(t).toLocaleDateString('ar-EG',{day:'numeric',month:'short'});
+const fmtT=t=>new Date(t).toLocaleTimeString('ar-EG',{hour:'numeric',minute:'2-digit'});
+const N=n=>Number(n).toLocaleString('ar-EG');
+// بيانات تجريبية وهمية
+const now=Date.now(),DAY=864e5;
+const g=[118,126,141,109,132,122,115,138,127,119,124,133,121,117],s=[128,131,136,124,129,133,126,138,130,125,127,132,129,126],d=[82,84,88,79,83,85,80,89,84,81,82,86,83,80];
+const seed=[];
+g.forEach((v,i)=>{const t=now-(13-i)*DAY;seed.push({t:t-2*36e5,type:'g',v,ctx:'صائم'});seed.push({t:t-1*36e5,type:'b',sys:s[i],dia:d[i],pulse:70+(i*3)%9,ctx:''})});
+const st={profile:null,range:{gmin:70,gmax:130,smax:130,dmax:85},readings:seed,filter:'all',tab:'g',err:'',
+rem:[{id:1,label:'قياس السكر صباحًا',time:'07:00',on:true},{id:2,label:'قياس الضغط',time:'09:00',on:true},{id:3,label:'قياس السكر قبل النوم',time:'22:00',on:false}]};
+let screen=location.hash.slice(1)||'welcome',toast=null;
+function go(x){if(!st.profile&&x!=='welcome')x='welcome';screen=x;location.hash=x;toast=null;render();window.scrollTo(0,0)}
+addEventListener('hashchange',()=>{const h=location.hash.slice(1);if(h&&h!==screen){screen=(!st.profile&&h!=='welcome')?'welcome':h;render()}});
+function say(m){toast=m;render();setTimeout(()=>{toast=null;render()},3200)}
+const rd=t=>st.readings.filter(r=>r.type===t).sort((a,b)=>a.t-b.t);
+const avg=a=>a.length?Math.round(a.reduce((x,y)=>x+y,0)/a.length):0;
+function chart(data,{color,lo,hi,max,min,label}){
+  const W=320,H=150,p=28,n=data.length;if(!n)return'<p class="sub">لا توجد قراءات بعد</p>';
+  const X=i=>p+i*(W-p-8)/Math.max(n-1,1),Y=v=>H-22-(v-min)*(H-40)/(max-min);
+  const pts=data.map((r,i)=>[X(i),Y(r.v)]);
+  const band=`<rect x="${p}" y="${Y(hi)}" width="${W-p-8}" height="${Y(lo)-Y(hi)}" fill="${color}" opacity=".12"/>`;
+  const line=`<polyline points="${pts.map(q=>q.join(',')).join(' ')}" fill="none" stroke="${color}" stroke-width="2.5" stroke-linejoin="round"/>`;
+  const dots=pts.map((q,i)=>`<circle cx="${q[0]}" cy="${q[1]}" r="3.5" fill="${color}"><title>${N(data[i].v)} — ${fmtD(data[i].t)}</title></circle>`).join('');
+  const ax=[min,Math.round((min+max)/2),max].map(v=>`<text x="2" y="${Y(v)+4}" font-size="10" fill="var(--mute)">${N(v)}</text><line x1="${p}" x2="${W-8}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--line)" stroke-width="1"/>`).join('');
+  return `<div class="chartw"><svg dir="ltr" viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="${label}">${ax}${band}${line}${dots}<text x="${p}" y="${H-4}" font-size="10" fill="var(--mute)">${fmtD(data[0].t)}</text><text x="${W-8}" y="${H-4}" font-size="10" text-anchor="end" fill="var(--mute)">${fmtD(data[n-1].t)}</text></svg></div>`;
+}
+function bpChart(){const a=rd('b');const sy=a.map(r=>({t:r.t,v:r.sys})),di=a.map(r=>({t:r.t,v:r.dia}));
+  return chart(sy,{color:'var(--bp)',lo:90,hi:st.range.smax,min:60,max:180,label:'رسم الضغط الانقباضي'})+'<p class="sub" style="margin:4px 0 0;font-size:14px">الانقباضي (الأعلى)</p>'+chart(di,{color:'var(--pulse)',lo:60,hi:st.range.dmax,min:40,max:110,label:'رسم الضغط الانبساطي'})+'<p class="sub" style="margin:4px 0 0;font-size:14px">الانبساطي (الأدنى)</p>'}
+function chk(r){return r.type==='g'?(r.v>=st.range.gmin&&r.v<=st.range.gmax):(r.sys<=st.range.smax&&r.dia<=st.range.dmax)}
+function line(r){return r.type==='g'?`${N(r.v)} ملغ/دل`:`${N(r.sys)}/${N(r.dia)} ملم زئبق`}
+function item(r){const ok=chk(r);return `<div class="li"><div><span class="dot" style="background:${r.type==='g'?'var(--glu)':'var(--bp)'}"></span><b>${r.type==='g'?'سكر':'ضغط'}</b> ${line(r)}<div class="sub" style="margin:0;font-size:13px">${fmtD(r.t)} · ${fmtT(r.t)}${r.ctx?' · '+r.ctx:''}${r.pulse?' · نبض '+N(r.pulse):''}</div></div><span class="chip">${ok?'ضمن النطاق المحدد':'خارج النطاق المحدد'}</span></div>`}
+const disc='<div class="note">نبض أداة لتنظيم قراءاتك فقط. لا يقدّم تشخيصًا ولا قرارات علاجية، وليس جهازًا طبيًا معتمدًا. النطاقات المعروضة يحددها المستخدم أو طبيبه. هذا نموذج أولي ببيانات وهمية.</div>';
+function welcome(){return `<div class="shell" style="display:block"><main style="margin:auto;padding-top:32px">
+<div class="hero">${heart}<h1>نبض</h1><p style="margin:6px 0 0">سجّل قراءاتك كل يوم، وشاهد تغيّرها، وشاركها مع طبيبك بشكل مرتب.</p></div>
+<div class="card"><h2>أنشئ ملفك الصحي</h2>
+<label for="nm">الاسم (أي اسم تفضله)</label><input type="text" id="nm" placeholder="مثال: مستخدم تجريبي" value="">
+<label>ما الذي تتابعه؟</label>
+<div class="row"><label style="margin:0;font-weight:400"><input type="checkbox" id="c1" checked> السكري</label><label style="margin:0;font-weight:400"><input type="checkbox" id="c2" checked> ارتفاع ضغط الدم</label></div>
+<div class="row" style="margin-top:18px"><button class="btn full" data-act="start">ابدأ المتابعة</button></div>
+<p class="sub" style="margin-top:12px;font-size:14px">سنملأ لك قراءات تجريبية لآخر ١٤ يومًا لتجربة الرسوم والسجل.</p></div>${disc}</main></div>`}
+function home(){const G=rd('g'),B=rd('b'),lg=G[G.length-1],lb=B[B.length-1];
+  const inR=st.readings.slice(-28).filter(chk).length;
+  return `<h1>مرحبًا ${st.profile.name}</h1><p class="sub">${new Date().toLocaleDateString('ar-EG',{weekday:'long',day:'numeric',month:'long'})}</p>
+<div class="card" style="background:var(--soft);border-color:transparent"><div class="row sp"><div><b>سجّل قراءة اليوم</b><div class="sub" style="margin:0">أخذ ثوانٍ قليلة فقط</div></div><button class="btn" data-act="go" data-to="log">+ قراءة جديدة</button></div></div>
+<div class="grid"><div class="card stat"><span>آخر قراءة سكر</span><b style="color:var(--glu)">${lg?N(lg.v):'—'}</b><span>ملغ/دل · ${lg?fmtD(lg.t):''}</span></div>
+<div class="card stat"><span>آخر قراءة ضغط</span><b style="color:var(--bp)">${lb?N(lb.sys)+'/'+N(lb.dia):'—'}</b><span>ملم زئبق · ${lb?fmtD(lb.t):''}</span></div></div>
+<div class="card"><div class="row sp"><h2>تغيّر القراءات</h2><div class="tabs" style="margin:0;min-width:180px"><button data-act="tab" data-v="g" class="${st.tab==='g'?'on':''}">السكر</button><button data-act="tab" data-v="b" class="${st.tab==='b'?'on':''}">الضغط</button></div></div>
+${st.tab==='g'?chart(G.map(r=>({t:r.t,v:r.v})),{color:'var(--glu)',lo:st.range.gmin,hi:st.range.gmax,min:60,max:180,label:'رسم قراءات السكر'}):bpChart()}
+<p class="sub" style="font-size:14px;margin:6px 0 0">المنطقة الملونة هي النطاق الذي حددته أنت أو طبيبك.</p></div>
+<div class="card"><div class="row sp"><div><b>${N(inR)}</b> من آخر ${N(Math.min(28,st.readings.length))} قراءة ضمن النطاق المحدد</div><button class="btn alt" data-act="go" data-to="share">جهّز ملخصًا للطبيب</button></div></div>${disc}`}
+function log(){return `<h1>قراءة جديدة</h1><p class="sub">اختر النوع وأدخل القيمة.</p>
+<div class="card"><div class="tabs"><button data-act="tab" data-v="g" class="${st.tab==='g'?'on':''}">سكر الدم</button><button data-act="tab" data-v="b" class="${st.tab==='b'?'on':''}">ضغط الدم</button></div>
+${st.tab==='g'?`<label for="v1">القيمة (ملغ/دل)</label><input type="number" inputmode="numeric" id="v1" placeholder="مثال: ١٢٠">
+<label for="cx">وقت القياس</label><select id="cx"><option>صائم</option><option>قبل الأكل</option><option>بعد الأكل بساعتين</option><option>قبل النوم</option></select>`:
+`<div class="grid"><div><label for="v1">الانقباضي (الأعلى)</label><input type="number" inputmode="numeric" id="v1" placeholder="١٢٠"></div><div><label for="v2">الانبساطي (الأدنى)</label><input type="number" inputmode="numeric" id="v2" placeholder="٨٠"></div></div>
+<label for="v3">النبض (اختياري)</label><input type="number" inputmode="numeric" id="v3" placeholder="٧٢">`}
+<label for="nt">ملاحظة (اختياري)</label><input type="text" id="nt" placeholder="مثال: بعد المشي">
+${st.err?`<p class="err" role="alert">${st.err}</p>`:''}
+<div class="row" style="margin-top:16px"><button class="btn" data-act="save">حفظ القراءة</button><button class="btn alt" data-act="go" data-to="home">إلغاء</button></div></div>${disc}`}
+function remind(){return `<h1>التذكيرات</h1><p class="sub">اختر المواعيد التي تناسبك.</p>
+<div class="card">${st.rem.map(r=>`<div class="li"><div style="flex:1"><b>${r.label}</b><input type="time" value="${r.time}" data-act="rt" data-id="${r.id}" style="width:150px;margin-top:6px" aria-label="وقت ${r.label}"></div><label class="sw" style="margin:0"><input type="checkbox" data-act="rs" data-id="${r.id}" ${r.on?'checked':''} aria-label="تفعيل ${r.label}"><i></i></label></div>`).join('')}
+<div class="row" style="margin-top:16px"><button class="btn alt" data-act="addrem">+ إضافة تذكير</button><button class="btn" data-act="testrem">جرّب تذكيرًا الآن</button></div></div>
+<p class="sub" style="font-size:14px">في النموذج الأولي تظهر التذكيرات داخل الصفحة فقط.</p>${disc}`}
+function history(){const f=st.filter,L=st.readings.filter(r=>f==='all'||r.type===f).sort((a,b)=>b.t-a.t);
+  return `<h1>سجل القراءات</h1><p class="sub">${N(L.length)} قراءة</p>
+<div class="tabs">${[['all','الكل'],['g','السكر'],['b','الضغط']].map(([k,t])=>`<button data-act="flt" data-v="${k}" class="${f===k?'on':''}">${t}</button>`).join('')}</div>
+<div class="card">${L.slice(0,40).map(item).join('')||'<p class="sub">لا توجد قراءات. أضف أول قراءة من تبويب «قراءة».</p>'}</div>
+<button class="btn full" data-act="go" data-to="share">شارك السجل مع الطبيب</button>`}
+function sumText(){const days=14,from=now-days*DAY,G=rd('g').filter(r=>r.t>=from),B=rd('b').filter(r=>r.t>=from);
+  let t=`ملخص قراءات — ${st.profile.name}\nالفترة: آخر ${days} يومًا (بيانات تجريبية)\n\n`;
+  if(G.length){const v=G.map(r=>r.v);t+=`السكر: ${G.length} قراءة | المتوسط ${avg(v)} | الأدنى ${Math.min(...v)} | الأعلى ${Math.max(...v)} ملغ/دل\n`}
+  if(B.length){t+=`الضغط: ${B.length} قراءة | المتوسط ${avg(B.map(r=>r.sys))}/${avg(B.map(r=>r.dia))} ملم زئبق\n`}
+  t+='\nآخر القراءات:\n'+st.readings.slice().sort((a,b)=>b.t-a.t).slice(0,8).map(r=>`- ${fmtD(r.t)}: ${r.type==='g'?'سكر':'ضغط'} ${line(r)}`).join('\n');
+  return t+'\n\nملاحظة: قراءات ذاتية منظمة، دون تشخيص أو توصية علاجية.'}
+function share(){return `<h1>مشاركة مع الطبيب</h1><p class="sub">ملخص مرتب لآخر ١٤ يومًا، جاهز للنسخ.</p>
+<div class="card"><pre id="sm">${sumText()}</pre>
+<div class="row"><button class="btn" data-act="copy">نسخ الملخص</button><button class="btn alt" data-act="go" data-to="history">عرض السجل الكامل</button></div></div>${disc}`}
+const V={welcome,home,log,remind,history,share};
+function render(){
+  const nav=[['home','الرئيسية','home'],['log','قراءة','log'],['remind','تذكيرات','bell'],['history','السجل','list'],['share','الطبيب','share']];
+  $('#app').innerHTML=screen==='welcome'?welcome():`<div class="shell"><nav aria-label="التنقل"><div class="brand">${heart.replace('class="pulseline"','')}نبض</div>${nav.map(([k,t,i])=>`<button data-act="go" data-to="${k}" class="${screen===k?'on':''}" ${screen===k?'aria-current="page"':''}>${I(i)}${t}</button>`).join('')}</nav><main>${(V[screen]||home)()}</main></div>`+(toast?`<div class="toast" role="status">${toast}</div>`:'');
+}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b||b.tagName==='INPUT')return;const a=b.dataset.act;
+  if(a==='go'){st.err='';go(b.dataset.to)}
+  else if(a==='start'){const n=$('#nm').value.trim()||'مستخدم تجريبي';st.profile={name:n};go('home')}
+  else if(a==='tab'){st.tab=b.dataset.v;st.err='';render()}
+  else if(a==='flt'){st.filter=b.dataset.v;render()}
+  else if(a==='save'){const v=+$('#v1').value;
+    if(st.tab==='g'){if(!(v>=20&&v<=600)){st.err='أدخل قيمة سكر بين ٢٠ و٦٠٠ ملغ/دل.';return render()}
+      st.readings.push({t:Date.now(),type:'g',v,ctx:$('#cx').value})}
+    else{const d=+$('#v2').value,p=+$('#v3').value;if(!(v>=60&&v<=260&&d>=30&&d<=160&&v>d)){st.err='أدخل ضغطًا صحيحًا: الانقباضي بين ٦٠ و٢٦٠، والانبساطي بين ٣٠ و١٦٠ وأقل من الانقباضي.';return render()}
+      st.readings.push({t:Date.now(),type:'b',sys:v,dia:d,pulse:p||null,ctx:''})}
+    st.err='';const r=st.readings[st.readings.length-1];screen='home';location.hash='home';
+    say(chk(r)?'تم حفظ القراءة.':'تم حفظ القراءة. هي خارج النطاق المحدد؛ إن شعرت بأعراض أو كنت قلقًا تواصل مع طبيبك.')}
+  else if(a==='addrem'){st.rem.push({id:Date.now(),label:'تذكير جديد',time:'12:00',on:true});render()}
+  else if(a==='testrem'){say('🔔 حان وقت قياس السكر. سجّل قراءتك الآن.')}
+  else if(a==='copy'){const t=sumText();const ok=()=>say('تم نسخ الملخص.');
+    try{navigator.clipboard.writeText(t).then(ok,fb)}catch(x){fb()}
+    function fb(){const r=document.createRange();r.selectNodeContents($('#sm'));const s=getSelection();s.removeAllRanges();s.addRange(r);say('حدّد الملخص وانسخه يدويًا.')}}
+});
+document.addEventListener('change',e=>{const t=e.target,a=t.dataset.act;if(!a)return;const r=st.rem.find(x=>x.id==t.dataset.id);
+  if(a==='rs'&&r)r.on=t.checked;if(a==='rt'&&r)r.time=t.value});
+if(!st.profile&&screen!=='welcome')screen='welcome';
+render();
+</script>
+</body>
+</html>
